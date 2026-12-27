@@ -205,7 +205,58 @@ ui(`<canvas id="port" width="960" height="540"></canvas><p class="cap"><b>${CALL
 function answer(n){const real=Math.min(S.inside.length,4);
 if(n===real&&real>0){guest=null;knockT=14;play();return say("“To’g’ri.” Daftar yopildi. Qadamlar pastga tushib ketdi.",6)}
 jumpscare(n===real?"“Demak, yolg’iz. Unda ro’yxatni o’zim to’ldiraman.”":"“Noto’g’ri sanadingiz.” Qulf ichkaridan o’z-o’zidan ochildi.")}
-function jumpscare(msg){guest={n:CALLER[0],scare:1,imp:true,odd:0};$("ui").style.display="block";$("ui").innerHTML='<canvas id="port" width="960" height="540" style="max-width:none;height:100%;object-fit:cover"></canvas>';mode="ui";portrait();[62,66,740,787,1400].forEach(f=>note(f,1.1,.22,bus.s,"sawtooth",.005));noise(1,6000,1);setTimeout(()=>{cancelAnimationFrame(prf);over(msg)},1100)}
+function jumpscare(msg){guest=null;ui('<canvas id="room" width="960" height="540"></canvas>');$("tools").style.display="none";
+const keep=[px,py,pa,S.night,hid];px=11.9;py=5.5;pa=0;S.night=true;hid=false;render();
+const bg=document.createElement("canvas");bg.width=W;bg.height=H;const bgx=bg.getContext("2d");bgx.drawImage(cv,0,0);let shown=0;
+const view=back=>{if(Math.abs(back-shown)<.02)return;shown=back;const o=[px,py,pa,S.night,hid,bob];px=11.9-back;py=5.5;pa=0;S.night=true;hid=false;bob=back*9;render();bgx.drawImage(cv,0,0);[px,py,pa,S.night,hid,bob]=o};
+const door=document.createElement("canvas");door.width=door.height=64;const dg=door.getContext("2d"),di=dg.createImageData(64,64),db=new Uint32Array(di.data.buffer),dl=light(2.1,14,5.5);for(let y=0;y<64;y++)for(let x=0;x<64;x++)db[y*64+x]=px32(T.F,x,y,dl);dg.putImageData(di,0,0);
+[px,py,pa,S.night,hid]=keep;
+const fig=document.createElement("canvas");fig.width=960;fig.height=540;
+const t0=performance.now(),done={};const at=(t,k,when,f)=>{if(!done[k]&&t>when){done[k]=1;f()}};
+const bang=()=>{noise(.6,240,1);note(46,.8,1,bus.s,"square",.004);noise(.12,2500,.5)};
+const run=()=>{const c=$("room");if(!c){$("tools").style.display="";return}let g=c.getContext("2d");const main=g,t=(performance.now()-t0)/1000,m=CUT[CALLER[0]];
+const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>v*v*(3-2*v);
+const poly=(f,a)=>{g.fillStyle=f;g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.fill()};
+const line=(col,w,x1,y1,x2,y2)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+at(t,"a",1,bang);at(t,"b",2.3,bang);at(t,"c",3.7,()=>{noise(1.3,1400,1);[38,57,120].forEach(f=>note(f,1.4,1,bus.s,"sawtooth",.003))});
+for(let i=0;i<5;i++)at(t,"s"+i,4.9+i*.8,()=>{noise(.35,170,1);note(40,.5,.9,bus.s,"sine",.005)});
+for(let i=0;i<14;i++)at(t,"h"+i,6+i*(i<7?.65:.55),()=>{note(48,.18,1,bus.s,"sine",.005);note(43,.2,.8,bus.s,"sine",.005,.15)});
+at(t,"r",8.9,()=>{noise(1,600,.8);[55,58,587,622].forEach(f=>note(f,2.6,.22,bus.s,"sawtooth",.3))});
+at(t,"g",9.8,()=>{noise(.4,1200,1);note(90,2.4,.6,bus.s,"sawtooth",.8)});
+at(t,"x",12.4,()=>{noise(.04,12000,1);noise(.22,3000,1);[2400,150,45].forEach(f=>note(f,.14,1,bus.s,"square",.001));note(3200,2.6,.1,bus.s,"sine",.05,.3)});
+const walk=ease(cl((t-4.6)/4)),reach=ease(cl((t-8.9)/.9)),lift=ease(cl((t-10.1)/2)),sn=cl((t-12.4)/.07);
+g.fillStyle="#000";g.fillRect(0,0,960,540);
+const jolt=[1,2.3,3.7].reduce((v,b)=>t>b?v+Math.max(0,1-(t-b)*3):v,0);
+g.save();g.translate(480+(R()-.5)*jolt*22,270+(R()-.5)*jolt*22);g.rotate(sn*1.4);g.translate(-480,-270);g.translate(0,lift*150);
+const back=ease(cl((t-4.5)/4.3))*3;view(back);
+for(let i=0;i<6;i++)at(t,"p"+i,4.8+i*.65,()=>noise(.14,420,.6));at(t,"w",8.85,()=>{noise(.35,220,1);note(52,.4,1,bus.s,"square",.004)});
+g.drawImage(bg,0,270-H*480/W,960,H*960/W);
+const push=(t>1&&t<1.35)||(t>2.3&&t<2.65)?Math.sin(t*60)*6+5:0,open=ease(cl((t-3.7)/.16));
+const d=2.1+back,dw=727/d,dh=600/d,dx=480-dw/2,dy=270-dh/2;
+if(open>0){g.fillStyle="#010403";g.fillRect(dx+dw*.04,dy+dh*.04,dw*.92,dh*.96)}
+if(open<1){const w=dw*(1-open*.93);g.drawImage(door,dx,dy-push/2,w+push,dh+push)}else g.drawImage(door,dx,dy-dh*.04,dw*.12,dh*1.12);
+/* Ro’yxatchi */
+if(t>3.8){g=fig.getContext("2d");g.clearRect(0,0,960,540);const k=.66-.24*Math.sin(Math.PI*cl((t-4.5)/2.8))+ease(cl((t-6.6)/2.3))*1.05,bob=Math.abs(Math.sin((t-4.6)*3.9))*9*(walk>0&&walk<1),x=480+Math.sin(t*1.9)*7*walk,feet=270+600/(2.1+back)/2+(k-.45)*(240*ease(cl((t-6.6)/2.3)))-bob,head=feet-300*k;
+const P=(dx,dy)=>[x+dx*k,head+dy*k];const step=walk<1?Math.sin((t-4.6)*3.9)*(walk>0)*14:0;
+line("#07080a",30*k,...P(-18,185),...P(-24+step*.4,296+step*.5));line("#07080a",30*k,...P(18,185),...P(24-step*.4,296-step*.5));
+poly("#0b0d10",[...P(-30,62),...P(30,62),...P(58,92),...P(44,215),...P(-44,215),...P(-58,92)]);line("#1c2025",3*k,...P(0,80),...P(0,210));
+const hand=(hx,hy,d,sz,curl)=>{for(let i=0;i<4;i++){const oy=(i-1.5)*11*sz,mx=hx+d*38*sz,my=hy+oy*1.5,ex=mx+d*(34-curl*26)*sz,ey=my+(oy*.4+curl*30*sz);line("#77766c",9*sz,hx,hy+oy*.5,mx,my);line("#8f8d82",6*sz,mx,my,ex,ey)}g.fillStyle="#6a695f";g.beginPath();g.arc(hx,hy,15*sz,0,7);g.fill()};
+/* chap qo’l osilib turadi */
+line("#090b0e",22*k,...P(-52,92),...P(-72,170));line("#090b0e",17*k,...P(-72,170),...P(-68,240));
+const[lx,ly]=P(-68,240);for(let i=0;i<4;i++)line("#6f6e64",5*k,lx,ly,lx+(i-1.5)*8*k,ly+(34+i%2*8)*k);
+if(m){g.save();g.translate(...P(0,30));g.rotate(Math.sin(t*1.3)*.05+reach*.14-lift*.2);const W=m.width,H=m.height,hw=112*k,hh=hw*(H*.56)/(W*.64);g.filter=`brightness(${.5+walk*.4}) contrast(1.35) grayscale(.5)`;g.drawImage(m,W*.18,0,W*.64,H*.56,-hw/2,-hh*.6,hw,hh);g.restore()}
+/* o’ng qo’l bo’yningizga cho’ziladi */
+const s0=P(52,92),end=[x+68*k+(480-x-68*k)*reach,head+240*k+(505-lift*150-head-240*k)*reach],el_=[s0[0]+(70-reach*10)*k,(s0[1]+end[1])/2+40*(1-reach)*k];
+line("#0b0d11",24*k+reach*26,...s0,...el_);line("#111419",18*k+reach*22,...el_,...end);
+if(reach>.05){const z=.6+reach*1.5;hand(end[0],end[1],-1,z,reach>.9?1:.1);hand(end[0],end[1],1,z*.8,reach>.9?1:.1)}
+else{for(let i=0;i<4;i++)line("#6f6e64",5*k,...end,end[0]+(i-1.5)*8*k,end[1]+(34+i%2*8)*k)}g.globalCompositeOperation="source-atop";g.fillStyle="rgba(14,120,88,.34)";g.fillRect(0,0,960,540);g.globalCompositeOperation="source-over";g=main;g.drawImage(fig,0,0)}
+g.restore();
+const v=g.createRadialGradient(480,250,230-lift*150,480,270,660-lift*340);v.addColorStop(0,"#0000");v.addColorStop(.6,lift>0?"#0008":"#0001");v.addColorStop(1,lift>0?"#1a0000":"#0009");g.fillStyle=v;g.fillRect(0,0,960,540);
+g.fillStyle=`rgba(0,0,0,${R()<.04?.35:0})`;g.fillRect(0,0,960,540);
+for(let i=0;i<2400;i++){g.fillStyle=i%2?"#000a":"#ffffff0d";g.fillRect(R()*960,R()*540,2,2)}
+if(t>12.55){g.fillStyle=`rgba(0,0,0,${cl((t-12.55)/.5)})`;g.fillRect(0,0,960,540)}
+if(t>14.2){$("tools").style.display="";if(prev){prev=0;return cine(ending("ro’yxat"),gallery)}return over(msg)}
+requestAnimationFrame(run)};run()}
 const ROOMS={"2,4":["Yotoqxona","bed"],"7,4":["Hammom","bath"],"12,4":["Oshxona","kit"],"3,6":["Ish xonasi","study"],"11,6":["Mehmonxona","live"]};
 function inRoom(k){return S.inside.filter((g,i)=>(i<2?"kit":i<4?"live":i<5?"bed":"study")===k)}
 const PH={},seat=(n,i)=>n<2?480:330+i*(300/(n-1));
@@ -237,16 +288,18 @@ bath:[[90,285,330,125,"Vanna",one(["Suv yuzida sizdan boshqa soch tolasi."])],[6
 bed:[[96,90,268,215,"Deraza",one(["Narigi uyda bitta chiroq o’chdi."])],[450,230,440,180,"Karavot: uxlash",()=>{play();sleep()}],[40,140,70,270,"Shkaf: yashirinish",()=>{play();hide()}]],
 study:[[90,100,300,240,"Kitoblar",one(["Bir varaqda: “Qo’llarini sanang.”","Bir varaqda: “Ular ko’z yummaydi.”"])],[606,90,268,215,"Deraza",one(["Daraxtlar orasida nimadir qimirladi."])]],
 live:[[720,230,170,120,"Televizor",()=>{noise(2,3500,.35);return pick(["TV: “Eshikni begonalarga ochmang.”","TV faqat shivirlaydi."])}],[346,90,268,215,"Deraza",one(["Zina chirog’i miltillayapti."])],[500,330,100,60,"Telefon",one(["Go’shakda: “Ba’zilarining soyasi yo’q.”","Go’shakda nafas olish eshitildi.","Qo’shni: “Har bir shubha haqiqat emas.”"])],[610,130,90,90,"Chiroq",()=>{lampOn=!lampOn;noise(.05,3000,.5);return lampOn?"Chiroq yoqildi.":"Chiroq o’chirildi. Elektr tejaladi."}],[60,240,340,150,"Divan",one(["Yostiq ostida eski surat. Yuzlar o’chirilgan."])]]};
-function talkTo(o,key){ui(`<p><b>${o.n}</b><br>“${o.imp?pick(["Siz uxlaganda nafas olasizmi?","Men bu uyni eslayman."]):pick(["Meni kiritganingiz uchun rahmat.","Kechasi ehtiyot bo’ling."])}”</p>`,[["Orqaga",()=>roomView(key)],["Haydab chiqarish",()=>{S.inside=S.inside.filter(x=>x!==o);if(!o.imp)S.trust--;S.trust<=0?over("Siz hammani haydadingiz."):roomView(key)}]])}
+function talkTo(o,key,res){if(o.cd!==S.day){o.cd=S.day;o.seen=0}
+const check=S.night?[]:CLUES.map((c,i)=>[c[0],()=>{if(o.seen>=2)return talkTo(o,key,"Bugun boshqa tekshirishga rozi emas.");o.seen++;const bad=o.imp?i!==o.odd:(i===o.odd&&i===2);talkTo(o,key,c[bad?2:1])}]);
+ui(`<p><b>${o.n}</b><br>${res||"“"+pick(["Meni kiritganingiz uchun rahmat.","Kechasi ehtiyot bo’ling."])+"”"}</p>`,[...check,["Orqaga",()=>roomView(key)],["Haydab chiqarish",()=>{S.inside=S.inside.filter(x=>x!==o);if(!o.imp)S.trust--;S.trust<=0?over("Siz hammani haydadingiz."):roomView(key)}]])}
 function hotspots(key,k){const c=$("room"),g=c.getContext("2d"),who=inRoom(k),list=who.map((o,i)=>[seat(who.length,i)-70,195,140,210,o.n,()=>talkTo(o,key)]).concat(SPOTS[k]);
 g.font="bold 16px Courier New";g.textAlign="center";list.forEach(([x,y,w,h,n])=>{const cx_=x+w/2,cy=y+(h===210?165:Math.min(h/2,90)),tw=g.measureText(n).width+16;g.fillStyle="#000b";g.fillRect(cx_-tw/2,cy,tw,24);g.fillStyle="#7dffd0";g.fillText(n,cx_,cy+17)});
 c.style.cursor="pointer";c.onclick=e=>{const b=c.getBoundingClientRect(),z=(getComputedStyle(c).objectFit==="cover"?Math.max:Math.min)(b.width/960,b.height/540),mx=(e.clientX-b.left-(b.width-960*z)/2)/z,my=(e.clientY-b.top-(b.height-540*z)/2)/z;
 const hit=list.find(([x,y,w,h])=>mx>=x&&mx<=x+w&&my>=y&&my<=y+h);if(!hit)return;const msg=hit[5]();if(msg)$("ui").querySelector(".cap").textContent=msg}}
-function roomView(key){const [name,k]=ROOMS[key];
+function roomView(key){if(S.night&&key!=="2,4"){play();return say("Tunda faqat yotoqxonaga kirish mumkin.")}const [name,k]=ROOMS[key];
 ui(`<canvas id="room" width="960" height="540"></canvas><p class="cap">${name}</p>`,[["Koridorga qaytish",play]]);
 drawRoom($("room"),k);hotspots(key,k)}
-function peep(text){if(guest.n===CALLER[0])return caller();ui(`<canvas id="port" width="960" height="540"></canvas><p class="cap"><b>${guest.n}</b><br>${text||"“"+guest.hi+"”"}</p>`,[...["Qayerdan?","Oilangiz?","Nega hozir?"].map((q,i)=>[q,()=>peep("“"+(guest.imp&&R()<.4?pick(["Qayerdan… qayerdan…","Siz qaysi javobni xohlaysiz?"]):guest.ans[i])+"”")]),...CLUES.map((c,i)=>[c[0],()=>{if(guest.seen>=2)return peep("U sabrsizlanyapti. Boshqa tekshirishga vaqt yo’q.");guest.seen++;const bad=guest.imp?i!==guest.odd:i===guest.odd&&i===2;peep(c[bad?2:1])}]),["Y: Kiritish",()=>decide(true)],["N: Rad etish",()=>decide(false)],["Chekinish",play]]);cancelAnimationFrame(prf);portrait()}
-function decide(y){const g=guest;guest=null;play();if(y&&g.n===CALLER[0])return over("Ro’yxatchi ostonadan o’tdi va daftaridan sizning ismingizni o’chirdi.");if(y){S.inside.push({n:g.n,c:g.c,skin:g.skin,imp:g.imp,x:[11.4,12.9,8.6,9.8,11,12.2,9.2][S.inside.length%7],y:[2.6,3.1,8.2,8.8,8.3,9,9][S.inside.length%7]});noise(1,500,.6);say(g.n+" mehmonxonaga o’tdi.")}else{if(!g.imp){S.trust--;say("Zinada yig’i eshitildi. Qo’shnilar sizga kamroq ishonadi.")}else say("Eshik ortida uzoq kulgi eshitildi.");if(S.trust<=0)return over("Hech kim sizga ishonmaydi. Endi yordam so’raydigan odam qolmadi.")}knockT=14}
+function peep(text){if(guest.n===CALLER[0])return caller();ui(`<canvas id="port" width="960" height="540"></canvas><p class="cap"><b>${guest.n}</b><br>${text||"“"+guest.hi+"”"}</p>`,[...["Qayerdan?","Oilangiz?","Nega hozir?"].map((q,i)=>[q,()=>peep("“"+(guest.imp&&R()<.4?pick(["Qayerdan… qayerdan…","Siz qaysi javobni xohlaysiz?"]):guest.ans[i])+"”")]),["Y: Kiritish",()=>decide(true)],["N: Rad etish",()=>decide(false)],["Chekinish",play]]);cancelAnimationFrame(prf);portrait()}
+function decide(y){const g=guest;guest=null;play();if(y&&g.n===CALLER[0])return over("Ro’yxatchi ostonadan o’tdi va daftaridan sizning ismingizni o’chirdi.");if(y){S.inside.push({n:g.n,c:g.c,skin:g.skin,imp:g.imp,day:S.day,odd:g.odd,x:[11.4,12.9,8.6,9.8,11,12.2,9.2][S.inside.length%7],y:[2.6,3.1,8.2,8.8,8.3,9,9][S.inside.length%7]});noise(1,500,.6);say(g.n+" mehmonxonaga o’tdi.")}else{if(!g.imp){S.trust--;say("Zinada yig’i eshitildi. Qo’shnilar sizga kamroq ishonadi.")}else say("Eshik ortida uzoq kulgi eshitildi.");if(S.trust<=0)return over("Hech kim sizga ishonmaydi. Endi yordam so’raydigan odam qolmadi.")}knockT=14}
 /* ---- kinolavhalar ---- */
 let bush;
 const SW=960,SH=540,BG={};
@@ -292,20 +345,21 @@ const draw=()=>{const c=$("cine");if(!c)return;const p=Math.min(1,(performance.n
 show();draw()}
 const INTRO=[["yard","Bir paytlar bu darvoza hammaga ochiq edi."],["yard","Ha, ha… keyin bolalar ko’chaga chiqmay qo’ydi."],["city","Shahar uch haftadan beri uxlamaydi."],["phone","Telefonda: “Eshikni hammaga ochmang. Ular odamga o’xshaydi.”"],["empty","Eski kvartirada yolg’iz qoldingiz. O’n to’rt tun chidashingiz kerak."],["door","Kechqurun. Zinada kimningdir qadami to’xtadi…"]];
 function intro(){initAudio();S=fresh();cine(INTRO,()=>begin(fresh()))}
-function gallery(){initAudio();const E=[["Boshlanish",null],["Ro’yxatchi daftari","ro’yxat"],["Qorong’idagi ko’zlar","kiritgan edingiz"],["Yaxshi yakun","qutqardingiz"],["Yolg’iz tong","omon qoldingiz"],["O’g’irlangan kalit","kalitingizni"],["Bo’sh stullar",""]];
-ui("<h1>KINOLAVHALAR</h1>",[...E.map(([n,k])=>[n,()=>k===null?cine(INTRO,gallery):cine(ending(k),gallery)]),["Orqaga",menu]])}
+function gallery(){initAudio();const E=[["Boshlanish",null],["Ro’yxatchi daftari","ro’yxat"],["Yaxshi yakun","qutqardingiz"],["Yolg’iz tong","omon qoldingiz"],["O’g’irlangan kalit","kalitingizni"],["Bo’sh stullar",""]];
+ui("<h1>KINOLAVHALAR</h1>",[...E.map(([n,k])=>[n,()=>k===null?cine(INTRO,gallery):cine(ending(k),gallery)]),["Ro’yxatchi bostirib kiradi",()=>{prev=1;jumpscare("")}],["Orqaga",menu]])}
+let prev=0;
 function ending(t){
-if(/ro’yxat|sanadingiz/i.test(t))return[["door","Qulf sekin buraldi."],["ledger","Daftarning oxirgi qatoriga sizning ismingiz yozildi."]];
+if(/ro’yxat|sanadingiz/i.test(t))return[["door","Singan eshikni hech kim tuzatmadi."],["empty","Choynak sovidi. Stol ustidagi non qotib qoldi."],["city","Qo’shnilar bu qavatdan tez o’tib ketadigan bo’lishdi."],["phone","Telefon uzoq jiringladi. Keyin u ham jim bo’ldi."],["empty","Bir qish o’tdi. Suratlardagi yuzlar oqarib ketdi."],["city","Kimdir so’radi: “Bu uyda odam yashaganmidi?”"],["door","Hech kim aniq javob berolmadi."],["ledger","Faqat bitta daftarda bitta ism qoldi."],["empty","Uning ham siyohi asta o’chib bormoqda."]];
 if(/kiritgan edingiz/.test(t))return[["eyes","Qorong’ida ko’zlar ochildi."],["empty","Ertalab uyda hech kim javob bermadi."]];
 if(/kalitingizni/.test(t))return[["dawn","O’n to’rtinchi tong."],["door","Eshik tashqaridan qulflandi. Kalit endi sizda emas."]];
 if(/qutqardingiz/.test(t))return[["city","Oxirgi yomg’ir tindi."],["yard","Hovlida yana kir yoyildi."],["yard","Siz va mehmonlaringiz darvozani ochdingiz."]];
 if(/omon qoldingiz/.test(t))return[["dawn","Tong otdi."],["yard","Arg’imchoq o’z-o’zidan tebranyapti."],["empty","Siz tiriksiz. Ammo uy jimjit."]];
 return[["empty","Stullar bo’sh qoldi."],["city","Sizning derazangizdagi chiroq ham o’chdi."]]}
-function over(t){setTime(false);guest=null;cine(ending(t),()=>finale(t))}
+function over(t){setTime(false);guest=null;if(/kiritgan edingiz/.test(t))return finale(t);cine(ending(t),()=>finale(t))}
 function finale(t){try{localStorage.removeItem("dlti")}catch(e){}guest=null;setTime(false);ui("<h1>YAKUN</h1><p>"+t+"</p>",[["Qayta boshlash",()=>begin(fresh())],["Bosh menyu",menu]])}
 function sleep(){if(!S.night){setTime(true);left=S.day>2?3:2;knockT=8;say("Tun "+S.day+". Yomg’ir boshlandi.");return}
 if(left>0||guest)return say("Hozir uxlab bo’lmaydi. Eshikni kuting.");
-if(S.inside.some(g=>g.imp)&&!hunt){hunt=12;[55,58].forEach(f=>note(f,4,.4,bus.s,"sawtooth"));return say("Mehmonlardan biri o’rnidan turdi. SHKAFGA YASHIRINING!",6)}
+if(S.inside.some(g=>g.imp&&(g.day||0)<S.day)&&!hunt){hunt=12;[55,58].forEach(f=>note(f,4,.4,bus.s,"sawtooth"));return say("Mehmonlardan biri o’rnidan turdi. SHKAFGA YASHIRINING!",6)}
 if(!hunt)dawn()}
 function dawn(){hunt=0;hid=false;const hum=S.inside.filter(g=>!g.imp).length;S.food+=1-Math.ceil(hum/2);S.power=Math.min(100,S.power+35);
 if(S.food<0){S.food=0;S.trust--}if(S.trust<=0)return over("Och qolgan mehmonlar sizni tark etdi.");
